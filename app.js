@@ -137,9 +137,9 @@
   }
 
   /* ================= INICIO ================= */
-  var hero = $('#hero'), slides = ['t00', 't06', 't02', 't11', 't05', 't14', 't07'].map(function (f) {
-    var d = document.createElement('div'); d.className = 'sl'; d.style.backgroundImage = 'url(img/' + f + '.jpg)'; hero.insertBefore(d, hero.firstChild); return d;
-  }), si = 0;
+  var hero = $('#hero'), slides = [], si = 0;
+  function addSlide(url, at) { var d = document.createElement('div'); d.className = 'sl'; d.style.backgroundImage = 'url(' + url + ')'; hero.insertBefore(d, hero.firstChild); if (at == null || at <= si) slides.push(d); else slides.splice(at, 0, d); return d; }
+  ['t00', 't06', 't02', 't11', 't05', 't14', 't07'].forEach(function (f) { addSlide('img/' + f + '.jpg'); });
   slides[0].classList.add('on');
   setInterval(function () { if (cur !== 'home' || document.hidden) return; slides[si].classList.remove('on'); si = (si + 1) % slides.length; slides[si].classList.add('on'); }, 7000);
   var h = new Date().getHours();
@@ -153,7 +153,7 @@
   function renderCounter() {
     var s = store('start'), body = $('#cntBody');
     if (!s) {
-      body.innerHTML = '<p class="sub" style="margin:8px 0 0">¿Desde cuándo somos novios? Pon la fecha y mira cuánto tiempo llevamos juntos 💞</p><input type="date" id="cdate"><button class="btn" id="csave" style="width:100%">Guardar nuestra fecha</button>';
+      body.innerHTML = '<p class="sub" style="margin:8px 0 0">¿Desde cuándo somos novios? Pon la fecha y mira cuánto tiempo llevamos juntos 💞</p><label for="cdate">📅 Toca aquí para elegir la fecha</label><input type="date" id="cdate"><button class="btn" id="csave" style="width:100%">Guardar nuestra fecha</button>';
       $('#csave').onclick = function () { var v = $('#cdate').value; if (!v) return; store('start', v); burst(innerWidth / 2, innerHeight / 2, 30); renderCounter(); };
       return;
     }
@@ -174,29 +174,22 @@
   }
   renderCounter(); setInterval(tick, 1000);
 
-  /* ================= FOTOS / HISTORIAS ================= */
-  var mas = $('#masonry');
-  PHOTOS.forEach(function (p, i) {
-    var b = document.createElement('button'); b.innerHTML = '<img loading="lazy" src="img/th/' + p[0] + '.jpg" alt="' + p[1] + '">';
-    b.onclick = function () { openStory(i); }; mas.appendChild(b);
-  });
-  $('#credits').innerHTML = 'Fotos reales de Wikimedia Commons: ' + PHOTOS.map(function (p) {
-    return '<a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p[4]) + '" target="_blank" rel="noopener">' + p[2] + '</a> (' + p[3] + ')';
-  }).join(', ') + '.';
-  var story = $('#story'), sph = $('#sph'), sbars = $('#sbars'), si2 = 0;
-  sbars.innerHTML = PHOTOS.map(function () { return '<i><b></b></i>'; }).join('');
-  var bars = sbars.children;
+  /* ================= HISTORIAS (visor general) ================= */
+  var story = $('#story'), sph = $('#sph'), sbars = $('#sbars'), si2 = 0, LIST = [], bars = sbars.children;
   function showStory(i) {
     si2 = i;
-    sph.innerHTML = '<img src="img/' + PHOTOS[i][0] + '.jpg" alt="">';
-    $('#scap').innerHTML = '<span>' + PHOTOS[i][1] + '</span>';
+    sph.innerHTML = '<img src="' + LIST[i].src + '" alt="">';
+    $('#scap').innerHTML = '<span>' + LIST[i].cap + '</span>';
     for (var k = 0; k < bars.length; k++) { bars[k].className = k < i ? 'done' : ''; }
     void bars[i].offsetWidth; bars[i].className = 'cur';
-    var nx = new Image(); nx.src = 'img/' + PHOTOS[(i + 1) % PHOTOS.length][0] + '.jpg';
+    var nx = new Image(); nx.src = LIST[(i + 1) % LIST.length].src;
   }
-  function openStory(i) { story.classList.add('on'); story.classList.remove('paused'); showStory(i); }
+  function openStory(list, i) {
+    LIST = list; sbars.innerHTML = list.map(function () { return '<i><b></b></i>'; }).join('');
+    story.classList.add('on'); story.classList.remove('paused'); showStory(i);
+  }
   function closeStory() { story.classList.remove('on'); }
-  function nextS() { if (si2 + 1 >= PHOTOS.length) closeStory(); else showStory(si2 + 1); }
+  function nextS() { if (si2 + 1 >= LIST.length) closeStory(); else showStory(si2 + 1); }
   function prevS() { showStory(Math.max(0, si2 - 1)); }
   sbars.addEventListener('animationend', function () { if (story.classList.contains('on')) nextS(); });
   var holdT, held = false, lastTap = 0, tapT;
@@ -217,6 +210,169 @@
     tapT = setTimeout(function () { if (x < innerWidth / 3) prevS(); else nextS(); }, 280);
   });
   $('#sx').onclick = closeStory;
+
+  /* ================= TULIPANES ================= */
+  var TUL = PHOTOS.map(function (p) { return { src: 'img/' + p[0] + '.jpg', cap: p[1] }; });
+  var mas = $('#masonry');
+  PHOTOS.forEach(function (p, i) {
+    var b = document.createElement('button'); b.innerHTML = '<img loading="lazy" src="img/th/' + p[0] + '.jpg" alt="">';
+    b.onclick = function () { openStory(TUL, i); }; mas.appendChild(b);
+  });
+  $('#credits').innerHTML = 'Fotos de tulipanes de Wikimedia Commons: ' + PHOTOS.map(function (p) {
+    return '<a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p[4]) + '" target="_blank" rel="noopener">' + p[2] + '</a> (' + p[3] + ')';
+  }).join(', ') + '.';
+  document.querySelectorAll('#seg button').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('#seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + b.dataset.p); }); buzz(6);
+    };
+  });
+
+  /* ================= NOSOTROS (fotos cifradas) ================= */
+  var NOS = [], NOSL = [];
+  function norm(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function hex(h) { var a = new Uint8Array(h.length / 2); for (var i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
+  function dec(key, url) {
+    return fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+      var b = new Uint8Array(buf); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12));
+    });
+  }
+  function blobUrl(buf) { return URL.createObjectURL(new Blob([buf], { type: 'image/jpeg' })); }
+  function unlock(pw, silent) {
+    if (!window.crypto || !crypto.subtle) { $('#lockerr').textContent = 'Ábrelo desde el enlace https 🔒'; return; }
+    $('#unlock').textContent = 'Abriendo…';
+    var key;
+    fetch('img/p/lock.json').then(function (r) { return r.json(); }).then(function (L) {
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: hex(L.salt), iterations: L.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      });
+    }).then(function (k) { key = k; return dec(key, 'img/p/nos.bin'); }).then(function (buf) {
+      NOS = JSON.parse(new TextDecoder().decode(buf)); store('pw', pw);
+      return Promise.all(NOS.map(function (p) { return dec(key, 'img/p/' + p.id + 't.bin').then(function (b) { p.th = blobUrl(b); }); }));
+    }).then(function () {
+      $('#lock').hidden = true; $('#nos').hidden = false;
+      if (!silent) { burst(innerWidth / 2, innerHeight / 2, 50, ['💗', '💑', '🌷', '✨', '🔓']); buzz([20, 40, 20]); }
+      buildNos();
+      // fotos grandes en segundo plano
+      NOS.forEach(function (p, i) {
+        dec(key, 'img/p/' + p.id + '.bin').then(function (b) {
+          p.src = blobUrl(b); NOSL[i].src = p.src;
+          if (p.kind === 'nos' || p.kind === 'ella') addSlide(p.src, Math.min(slides.length, 1 + i));
+          if (p.kind === 'soldador') $('#weldph').style.backgroundImage = 'url(' + p.src + ')';
+          if (p.kind === 'abuela') $('#oldB').style.backgroundImage = 'url(' + p.src + ')';
+          if (p.id === '08') $('#oldA').style.backgroundImage = 'url(' + p.src + ')';
+        });
+      });
+    }).catch(function () {
+      $('#unlock').textContent = 'Abrir 💗';
+      if (silent) { store('pw', ''); return; }
+      var l = $('#lock'); l.classList.remove('bad'); void l.offsetWidth; l.classList.add('bad'); buzz([60, 40, 60]);
+      $('#lockerr').textContent = ['Mmm, esa no es 🙈 intenta otra vez', 'Casi… piensa en cómo te digo 💭', 'No es esa, princesa 😅'][Math.floor(Math.random() * 3)];
+    });
+  }
+  $('#unlock').onclick = function () { var v = norm($('#pw').value); if (v) unlock(v); };
+  $('#pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#unlock').click(); });
+  var LBL = { nos: 'nosotros 💗', ella: 'mi princesa 👑', yo: 'tu novio 😎', abuela: 'nuestro futuro 👵', soldador: 'el soldador 🥽' };
+
+  function buildNos() {
+    NOSL = NOS.map(function (p) { return { src: p.th, cap: p.cap }; });
+    $('#playAll').onclick = function () { openStory(NOSL, 0); };
+    // mesa de polaroids
+    var tb = $('#table'), TW = tb.clientWidth, TH = tb.clientHeight, z = 1; tb.innerHTML = '';
+    NOS.forEach(function (p, i) {
+      var d = document.createElement('div'); d.className = 'pol';
+      d.innerHTML = '<img src="' + p.th + '" alt=""><span>' + LBL[p.kind] + '</span>';
+      var pw = TW * .36, ph = pw + 36, rows = Math.ceil(NOS.length / 3), c = i % 3, rw = Math.floor(i / 3), x = c * (TW - pw) / 2 + (Math.random() - .5) * 18, y = 6 + rw * (TH - ph - 12) / Math.max(1, rows - 1) + (Math.random() - .5) * 16, r = Math.random() * 20 - 10;
+      x = Math.max(0, Math.min(TW - pw, x));
+      function place() { d.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg)'; }
+      d.style.zIndex = z++; place();
+      // caen a la mesa una por una
+      d.animate([{ transform: 'translate(' + x + 'px,' + (y - 80) + 'px) rotate(' + (r * 2) + 'deg) scale(1.3)', opacity: 0 }, { transform: d.style.transform, opacity: 1 }], { duration: 600, delay: i * 90, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'backwards' });
+      var sx, sy, ox, oy, moved, on = false;
+      d.addEventListener('pointerdown', function (e) { on = true; moved = 0; sx = e.clientX; sy = e.clientY; ox = x; oy = y; d.style.zIndex = z++; d.classList.add('up'); d.setPointerCapture(e.pointerId); });
+      d.addEventListener('pointermove', function (e) {
+        if (!on) return; var dx = e.clientX - sx, dy = e.clientY - sy; moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
+        x = Math.max(-pw * .3, Math.min(TW - pw * .7, ox + dx)); y = Math.max(-ph * .3, Math.min(TH - ph * .7, oy + dy)); r = Math.max(-15, Math.min(15, dx / 12)); place();
+      });
+      d.addEventListener('pointerup', function () { on = false; d.classList.remove('up'); if (moved < 8) openStory(NOSL, i); });
+      tb.appendChild(d);
+    });
+    buildMem();
+  }
+
+  // modo soldador
+  var spc = $('#sparks'), sp = spc.getContext('2d'), SP = [], spOn = false;
+  var weldLines = ['Soldando tu corazón al mío… ✅ unión perfecta', 'Certificado: este corazón ya no se despega 💘', 'Advertencia: demasiado guapo para verlo sin protección 🥽', 'Soldadura terminada. Garantía: para siempre ✨'];
+  function spLoop() {
+    var w = spc.width, h = spc.height; sp.clearRect(0, 0, w, h); sp.globalCompositeOperation = 'lighter';
+    for (var i = SP.length - 1; i >= 0; i--) {
+      var s = SP[i]; s.x += s.vx; s.y += s.vy; s.vy += .25 * devicePixelRatio; s.l -= .02;
+      if (s.l <= 0) { SP.splice(i, 1); continue; }
+      sp.strokeStyle = 'rgba(255,' + (200 + Math.random() * 55 | 0) + ',' + (80 + Math.random() * 120 | 0) + ',' + s.l + ')'; sp.lineWidth = 2 * devicePixelRatio;
+      sp.beginPath(); sp.moveTo(s.x, s.y); sp.lineTo(s.x - s.vx * 2.5, s.y - s.vy * 2.5); sp.stroke();
+    }
+    if (SP.length) requestAnimationFrame(spLoop); else spOn = false;
+  }
+  function crackle() {
+    try {
+      var a = Box.ctx(), len = a.sampleRate * 1.2, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() < .08 ? Math.random() * 2 - 1 : (Math.random() * 2 - 1) * .15) * (1 - i / len);
+      var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); f.type = 'highpass'; f.frequency.value = 1800; g.gain.value = .25;
+      s.buffer = buf; s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+    } catch (_) {}
+  }
+  $('#weld').onclick = function () {
+    var r = spc.getBoundingClientRect(), dp = devicePixelRatio; spc.width = r.width * dp; spc.height = r.height * dp;
+    for (var i = 0; i < 160; i++) {
+      var a = -Math.PI / 2 + (Math.random() - .5) * 2.6, v = (3 + Math.random() * 9) * dp;
+      SP.push({ x: spc.width * (.3 + Math.random() * .4), y: spc.height * .37, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: .7 + Math.random() * .3 });
+    }
+    if (!spOn) { spOn = true; requestAnimationFrame(spLoop); }
+    var ph = $('#weldph'); ph.classList.remove('flash'); void ph.offsetWidth; ph.classList.add('flash');
+    crackle(); buzz([40, 30, 60, 30, 40]);
+    this.parentNode.querySelector('.sub').textContent = weldLines[Math.floor(Math.random() * weldLines.length)];
+  };
+
+  // envejecer contigo
+  $('#oldph').insertAdjacentHTML('afterbegin', '<div class="lay" id="oldA"></div><div class="lay" id="oldB" style="opacity:0"></div>');
+  var OLD = [[0, 'Hoy: novios, enamorados y jóvenes 💗'], [8, 'Seguimos riéndonos de las mismas tonterías 😂'], [20, 'Tú con canitas, yo igual de enamorado'], [35, 'Abuelitos tomados de la mano 👵👴'], [50, 'Y te sigo diciendo princesa 👑'], [60, 'Para siempre. Así de simple. ∞']];
+  $('#years').oninput = function () {
+    var v = +this.value, t = v / 60;
+    $('#age').textContent = new Date().getFullYear() + v;
+    $('#oldA').style.filter = 'sepia(' + t * .8 + ') grayscale(' + t * .5 + ')';
+    $('#oldB').style.opacity = Math.max(0, (t - .35) / .5);
+    var txt = OLD[0][1]; OLD.forEach(function (o) { if (v >= o[0]) txt = o[1]; }); $('#oldtxt').textContent = txt;
+    if (v === 60 && !this.done) { this.done = 1; var r = this.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 30, ['💗', '👵', '👴', '∞']); }
+  };
+  $('#age').textContent = new Date().getFullYear();
+
+  // memorama
+  var memFirst = null, memLock = false, memPairs = 0, memMoves = 0;
+  function buildMem() {
+    var pick = shuffle(NOS).slice(0, 6), cards = shuffle(pick.concat(pick)), box = $('#mem'); box.innerHTML = '';
+    memFirst = null; memLock = false; memPairs = 0; memMoves = 0; $('#memst').textContent = '';
+    cards.forEach(function (p) {
+      var c = document.createElement('button'); c.className = 'mc'; c.dataset.id = p.id;
+      c.innerHTML = '<div class="in"><div class="f">🌷</div><div class="b" style="background-image:url(' + p.th + ')"></div></div>';
+      c.onclick = function () {
+        if (memLock || c.classList.contains('open') || c.classList.contains('ok')) return;
+        c.classList.add('open'); buzz(6); Box.note(Box.scale[2 + memPairs], 0, .07);
+        if (!memFirst) { memFirst = c; return; }
+        memMoves++; var a = memFirst; memFirst = null;
+        if (a.dataset.id === c.dataset.id) {
+          a.classList.add('ok'); c.classList.add('ok'); memPairs++;
+          var r = c.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 10);
+          if (memPairs === 6) {
+            $('#memst').textContent = '¡Ganaste en ' + memMoves + ' intentos! Premio: un beso 💋 (cóbralo cuando nos veamos)';
+            burst(innerWidth / 2, innerHeight / 2, 60, ['💋', '💗', '🏆', '✨']); buzz([30, 40, 30, 40, 100]);
+          }
+        } else { memLock = true; setTimeout(function () { a.classList.remove('open'); c.classList.remove('open'); memLock = false; }, 800); }
+      };
+      box.appendChild(c);
+    });
+  }
+  $('#memnew').onclick = buildMem;
+  if (store('pw')) unlock(store('pw'), true);
 
   /* ================= RAZONES (tarjetas deslizables) ================= */
   var deck = $('#deck'), ri = 0, order = REASONS.map(function (_, i) { return i; });

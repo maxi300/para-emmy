@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -33,6 +33,7 @@
 <div id="intro"><p class="serif" id="introTxt"></p></div>
 
 <canvas id="fx"></canvas>
+<div id="sbar"></div>
 <button id="music" aria-label="Música">♪</button>
 
 <!-- INICIO -->
@@ -57,7 +58,7 @@
 
     <div class="grid">
       <button class="tile" data-go="garden"><img src="img/th/t01.jpg" alt=""><b>Tu jardín</b><small>Planta tulipanes con el dedo</small></button>
-      <button class="tile" data-go="photos"><img src="img/th/t06.jpg" alt=""><b>Fotos</b><small>Tulipanes de verdad</small></button>
+      <button class="tile" data-go="photos"><img src="img/th/t06.jpg" alt=""><b>Nosotros</b><small>Nuestras fotos 🔐</small></button>
       <button class="tile" data-go="love"><img src="img/th/t04.jpg" alt=""><b>Razones</b><small>Por qué te amo</small></button>
       <button class="tile" data-go="bouquet"><img src="img/th/t05.jpg" alt=""><b>Tu ramo</b><small>Ármalo a tu gusto</small></button>
     </div>
@@ -74,10 +75,52 @@
 <!-- FOTOS -->
 <section class="view" id="v-photos">
   <div class="wrap">
-    <h2 class="h2 serif">Tulipanes para ti</h2>
-    <p class="sub">Toca una foto para verlas como historia. Doble toque para darle amor 💗</p>
-    <div class="masonry" id="masonry"></div>
-    <div class="credits" id="credits"></div>
+    <div class="seg" id="seg"><button class="on" data-p="nos">💑 Nosotros</button><button data-p="tul">🌷 Tulipanes</button></div>
+
+    <div class="pane on" id="p-nos">
+      <div class="card lock" id="lock">
+        <div class="lockic" id="lockic">🔐</div>
+        <h2 class="h2 serif">Solo para Emmy</h2>
+        <p class="sub">Aquí guardé nuestras fotos. Escribe nuestra palabra secreta para abrirlas.</p>
+        <input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Palabra secreta">
+        <button class="btn" id="unlock" style="width:100%">Abrir 💗</button>
+        <p class="lockerr" id="lockerr"></p>
+      </div>
+      <div id="nos" hidden>
+        <h2 class="h2 serif">Nosotros</h2>
+        <p class="sub">Arrastra las fotos por la mesa. Tócalas para verlas como historia 💗</p>
+        <div class="table" id="table"></div>
+        <button class="btn" id="playAll" style="width:100%;margin:6px 0 22px">▶ Ver todas como historia</button>
+
+        <div class="card fun">
+          <div class="funph" id="weldph"><canvas id="sparks"></canvas></div>
+          <h3 class="serif">Modo soldador 🥽</h3>
+          <p class="sub">Tu novio: soldador certificado en unir corazones. Prueba con cuidado.</p>
+          <button class="btn" id="weld">⚡ ¡Soldar!</button>
+        </div>
+
+        <div class="card fun">
+          <div class="funph" id="oldph"><div class="age" id="age">2026</div></div>
+          <h3 class="serif">Envejecer contigo 👵💗</h3>
+          <p class="sub" id="oldtxt">Desliza para ver el futuro…</p>
+          <input type="range" id="years" min="0" max="60" value="0">
+        </div>
+
+        <div class="card">
+          <h3 class="serif" style="font-size:1.6rem;margin:0">Memorama de nosotros</h3>
+          <p class="sub" style="margin:4px 0 12px">Encuentra las parejas. <span id="memst"></span></p>
+          <div class="mem" id="mem"></div>
+          <button class="btn ghost" id="memnew" style="width:100%;margin-top:12px">Jugar otra vez</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" id="p-tul">
+      <h2 class="h2 serif">Tulipanes para ti</h2>
+      <p class="sub">Toca una foto para verlas como historia. Doble toque para darle amor 💗</p>
+      <div class="masonry" id="masonry"></div>
+      <div class="credits" id="credits"></div>
+    </div>
   </div>
 </section>
 <div id="story">
