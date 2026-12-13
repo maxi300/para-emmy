@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Para mi princesa Emmy 🌷</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Un jardín de tulipanes hecho solo para Emmy.">
+<meta name="theme-color" content="#ffd1dc">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Emmy 🌷">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Portada: sobre sellado -->
+<div id="splash">
+  <div class="bgph"></div><div class="veil"></div>
+  <div class="to">Para mi princesa</div>
+  <h1 class="serif">Emmy</h1>
+  <button class="env" id="env" aria-label="Abrir el sobre">
+    <div class="body"></div><div class="note">te amo 🌷</div><div class="pocket"></div><div class="flap"></div><div class="seal">E</div>
+  </button>
+  <div class="tap">Toca el sobre para abrirlo 💌</div>
+</div>
+<div id="intro"><p class="serif" id="introTxt"></p></div>
+
+<canvas id="fx"></canvas>
+<button id="music" aria-label="Música">♪</button>
+
+<!-- INICIO -->
+<section class="view" id="v-home">
+  <div class="hero" id="hero">
+    <div class="shade"></div>
+    <div class="txt">
+      <div class="hi" id="greet">Hola, princesa</div>
+      <h1 class="serif">Emmy</h1>
+      <div class="day" id="daily"></div>
+    </div>
+  </div>
+  <div class="wrap" style="padding-top:18px">
+    <div class="card install" id="install"><p id="installTxt">Instálame en tu inicio para tenerme siempre contigo 🌷</p><button class="btn" id="installBtn">Instalar</button></div>
+
+    <div class="card counter" id="counter">
+      <div class="lbl">💞 Juntos desde hace</div>
+      <div id="cntBody"></div>
+    </div>
+
+    <div class="card"><button class="letterCard" id="openLetter"><span class="ic">💌</span><span><b>Tienes una carta</b><small>Ábrela cuando quieras sentirme cerca</small></span></button></div>
+
+    <div class="grid">
+      <button class="tile" data-go="garden"><img src="img/th/t01.jpg" alt=""><b>Tu jardín</b><small>Planta tulipanes con el dedo</small></button>
+      <button class="tile" data-go="photos"><img src="img/th/t06.jpg" alt=""><b>Fotos</b><small>Tulipanes de verdad</small></button>
+      <button class="tile" data-go="love"><img src="img/th/t04.jpg" alt=""><b>Razones</b><small>Por qué te amo</small></button>
+      <button class="tile" data-go="bouquet"><img src="img/th/t05.jpg" alt=""><b>Tu ramo</b><small>Ármalo a tu gusto</small></button>
+    </div>
+  </div>
+</section>
+
+<!-- JARDÍN -->
+<section class="view" id="v-garden">
+  <canvas id="gc"></canvas>
+  <div id="gtop"><h2 class="serif">Tu jardín</h2><p id="ghint">Toca o arrastra para plantar. Inclina el cel y sopla el viento 🌬️</p></div>
+  <div id="gbar"><span class="cnt" id="gcnt">🌷 0</span><button class="btn" id="gheart">Corazón 💗</button><button class="btn ghost" id="gclear">Limpiar</button></div>
+</section>
+
+<!-- FOTOS -->
+<section class="view" id="v-photos">
+  <div class="wrap">
+    <h2 class="h2 serif">Tulipanes para ti</h2>
+    <p class="sub">Toca una foto para verlas como historia. Doble toque para darle amor 💗</p>
+    <div class="masonry" id="masonry"></div>
+    <div class="credits" id="credits"></div>
+  </div>
+</section>
+<div id="story">
+  <div class="ph" id="sph"></div><div class="shade"></div>
+  <div class="bars" id="sbars"></div>
+  <div class="who"><em>🌷</em>Para Emmy</div>
+  <button class="x" id="sx" aria-label="Cerrar">✕</button>
+  <div class="cap serif" id="scap"></div>
+  <div class="hint2">toca a los lados para avanzar · mantén para pausar</div>
+</div>
+
+<!-- AMOR -->
+<section class="view" id="v-love">
+  <div class="wrap">
+    <h2 class="h2 serif">Razones por las que te amo</h2>
+    <p class="sub" id="rcount">Desliza la tarjeta 👉</p>
+    <div class="deck" id="deck"></div>
+    <div class="deckctl"><button class="btn ghost" id="rprev">↩ Anterior</button><button class="btn" id="rnext">Otra razón 💗</button></div>
+
+    <div class="card jarbox">
+      <h2 class="h2 serif" style="margin-bottom:0">Frasco de amor</h2>
+      <p class="sub" style="margin:4px 0 6px">Toca el frasco (o agita tu cel) y saca una notita</p>
+      <div id="jar" role="button" aria-label="Sacar una nota"></div>
+      <p class="jarhint" id="jarhint">quedan notas infinitas ✨</p>
+    </div>
+  </div>
+</section>
+<div id="note"><div class="paper"><p id="notetxt"></p><button class="btn" id="noteok">Guardar en mi corazón 💗</button></div></div>
+
+<!-- RAMO -->
+<section class="view" id="v-bouquet">
+  <div class="wrap">
+    <h2 class="h2 serif">Arma tu ramo</h2>
+    <p class="sub">Cada color de tulipán dice algo. Toca los colores para agregar flores.</p>
+    <div class="stage"><svg id="bq" viewBox="0 0 360 380"></svg></div>
+    <p class="meaning" id="meaning">Elige un color 🌷</p>
+    <div class="swatches" id="swatches"></div>
+    <div class="bqctl"><button class="btn ghost" id="bqclear">Empezar de nuevo</button><button class="btn" id="bqgift">Regálamelo 🎀</button></div>
+  </div>
+</section>
+
+<!-- CARTA -->
+<div id="letter"><div class="paper">
+  <h2 class="serif">Mi princesa Emmy,</h2>
+  <div id="ltxt"></div>
+  <div class="sign" id="lsign">Con todo mi amor, siempre tuyo 🌷</div>
+  <div class="row"><button class="btn ghost" id="lagain">Leer otra vez</button><button class="btn" id="lclose">Cerrar</button></div>
+</div></div>
+
+<nav id="nav">
+  <button data-go="home" class="on"><i>🏡</i>Inicio</button>
+  <button data-go="garden"><i>🌷</i>Jardín</button>
+  <button data-go="photos"><i>📸</i>Fotos</button>
+  <button data-go="love"><i>💗</i>Amor</button>
+  <button data-go="bouquet"><i>💐</i>Ramo</button>
+</nav>
+
+<script src="garden.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
